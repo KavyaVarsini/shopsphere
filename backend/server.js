@@ -29,7 +29,10 @@ const corsOrigin = (origin, callback) => {
       ? callback(null, true)
       : callback(new Error("Not allowed by CORS"));
   }
-  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+  if (
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
+    /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)
+  ) {
     return callback(null, true);
   }
   return callback(new Error("Not allowed by CORS"));
