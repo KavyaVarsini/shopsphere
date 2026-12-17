@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import api from "../api/api";
+import BrandLogo from "../components/BrandLogo";
 import "../styles/dashboard.css";
 
 const CATEGORIES = [
@@ -100,11 +101,16 @@ const CustomerPortal = ({ user, onLogout }) => {
   return (
     <div className="main-content" style={{ minHeight: "100vh", background: "var(--bg-canvas)" }}>
       <header className="topbar">
-        <div>
-          <h1 className="topbar-heading">ShopSphere Storefront</h1>
-          <p className="topbar-subtitle">
-            Welcome, {user?.name || "Customer"} — browse products and track your orders
-          </p>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.85rem" }}>
+          <div className="sidebar-logo" aria-hidden="true">
+            <BrandLogo size={22} />
+          </div>
+          <div>
+            <h1 className="topbar-heading">ShopSphere Storefront</h1>
+            <p className="topbar-subtitle">
+              Welcome, {user?.name || "Customer"} — browse products and track your orders
+            </p>
+          </div>
         </div>
         <div className="topbar-actions">
           <button type="button" className="btn btn-danger-ghost" onClick={onLogout}>

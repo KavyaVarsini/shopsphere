@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/api";
+import BrandLogo from "../components/BrandLogo";
 import "../styles/login.css";
 
 const Login = ({ onLogin }) => {
@@ -66,9 +67,7 @@ const Login = ({ onLogin }) => {
       <div className="login-shell">
         <div className="login-brand">
           <div className="login-brand-icon" aria-hidden="true">
-            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
+            <BrandLogo size={24} />
           </div>
           <div>
             <h1 className="login-brand-title">ShopSphere</h1>

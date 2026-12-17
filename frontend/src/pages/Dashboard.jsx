@@ -6,6 +6,7 @@ import TopCustomers from "../components/TopCustomers";
 import ProductsView from "../components/ProductsView";
 import OrdersView from "../components/OrdersView";
 import AutomationView from "../components/AutomationView";
+import BrandLogo from "../components/BrandLogo";
 import OrderModal from "../components/OrderModal";
 import ProductModal from "../components/ProductModal";
 import "../styles/dashboard.css";
@@ -253,9 +254,7 @@ const Dashboard = ({ onLogout }) => {
         <div>
           <div className="sidebar-brand">
             <div className="sidebar-logo" aria-hidden="true">
-              <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
+              <BrandLogo size={22} />
             </div>
             <div>
               <h2 className="sidebar-title">ShopSphere</h2>
