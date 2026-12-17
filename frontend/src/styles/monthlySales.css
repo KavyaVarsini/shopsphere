@@ -1,51 +1,53 @@
-/* Monthly Sales Chart Component Styles - Royal Dark Theme */
+/* Monthly Sales Chart Component Styles */
 .monthly-sales-container {
   height: 100%;
-  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
 }
 
 .chart-legend {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  margin-bottom: 1rem;
-  padding: 0.75rem;
-  background: rgba(40, 40, 40, 0.5);
-  border-radius: 0.5rem;
-  border: 1px solid rgba(212, 175, 55, 0.2);
-  max-width: fit-content;
+  gap: 0.6rem;
+  padding: 0.45rem 0.8rem;
+  background: var(--bg-surface-elevated);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
 }
 
 .legend-color {
-  width: 1.5rem;
-  height: 1.5rem;
-  background: linear-gradient(135deg, #D4AF37, #FFD700);
-  border-radius: 0.25rem;
-  margin-right: 0.75rem;
-  border: 1px solid rgba(212, 175, 55, 0.5);
+  width: 0.75rem;
+  height: 0.75rem;
+  background: linear-gradient(135deg, var(--brand-primary), var(--status-info));
+  border-radius: 0.2rem;
 }
 
 .legend-text {
-  font-size: 0.875rem;
-  color: #D4AF37;
-  font-weight: 500;
-  letter-spacing: 0.5px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.chart-peak-note {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.chart-peak-note strong {
+  color: var(--accent-gold-bright);
 }
 
 .chart-wrapper {
-  height: calc(100% - 3rem);
+  flex: 1;
+  min-height: 240px;
   position: relative;
-  padding: 0.5rem;
-}
-
-/* Custom Chart.js styling for dark theme */
-:root {
-  --chart-bg: #1a1a1a;
-  --chart-grid: rgba(255, 255, 255, 0.1);
-  --chart-text: #a8a8a8;
-  --chart-gold: #D4AF37;
-}
-
-/* Override Chart.js defaults */
-.chartjs-render-monitor {
-  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
 }

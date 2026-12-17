@@ -57,7 +57,10 @@ frontend/
 │   │   └── api.js
 │   ├── components/
 │   │   ├── MonthlySales.jsx
-│   │   ├── RevenueCard.jsx
+│   │   ├── OrderModal.jsx
+│   │   ├── OrdersView.jsx
+│   │   ├── ProductModal.jsx
+│   │   ├── ProductsView.jsx
 │   │   └── TopCustomers.jsx
 │   ├── pages/
 │   │   ├── Dashboard.jsx
@@ -66,7 +69,9 @@ frontend/
 │   │   └── socket.js
 │   ├── styles/
 │   │   ├── dashboard.css
+│   │   ├── login.css
 │   │   ├── monthlySales.css
+│   │   ├── theme.css
 │   │   └── topCustomers.css
 │   ├── App.jsx
 │   └── main.jsx
@@ -79,12 +84,14 @@ backend/
 │   ├── authMiddleware.js
 │   └── adminMiddleware.js
 ├── models/
+│   ├── Product.js
 │   ├── User.js
 │   └── Order.js
 ├── routes/
 │   ├── authRoutes.js
 │   ├── orderRoutes.js
 │   ├── analyticsRoutes.js
+│   ├── productRoutes.js
 │   └── userRoutes.js
 ├── sockets/
 │   └── socket.js
@@ -204,7 +211,7 @@ npm run seed
 ### 4. Start the Application
 
 #### Start Backend
-Starts the server on port `3003` (to avoid EADDRINUSE conflicts):
+Starts the server on port `5000`:
 ```bash
 # Inside backend directory
 npm start
@@ -253,7 +260,7 @@ You can add new orders via two approaches:
 Using an API client (like Postman or `curl`) to create orders will trigger live, real-time dashboard updates without needing a page refresh.
 
 #### 1. Log in to get JWT Token
-* **POST**: `http://localhost:3003/auth/login`
+* **POST**: `http://localhost:5000/auth/login`
 * **Body (JSON)**:
   ```json
   {
@@ -264,7 +271,7 @@ Using an API client (like Postman or `curl`) to create orders will trigger live,
 * Copy the `token` from the response.
 
 #### 2. Create Order
-* **POST**: `http://localhost:3003/orders`
+* **POST**: `http://localhost:5000/orders`
 * **Headers**:
   * `Authorization`: `Bearer <YOUR_JWT_TOKEN>`
   * `Content-Type`: `application/json`
@@ -327,6 +334,4 @@ Vercel is the industry standard for hosting React/Vite frontends:
    - **Value**: *Your deployed Render backend URL from Step 2 (e.g. `https://shopsphere-backend.onrender.com`)*
 6. Click **Deploy**.
 7. Vercel will build your assets and generate a live public URL for your dashboard!
-
-   VERCEL DEPLOYMENT LINK : https://shopsphere-livid-gamma.vercel.app/
 

@@ -1,137 +1,204 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../api/api";
+import "../styles/login.css";
 
 const Login = ({ onLogin }) => {
+  const [mode, setMode] = useState("login");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = async (e) => {
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
-    console.log("🔵 Login clicked");
-    console.log("Email:", email);
-    console.log("Password:", password);
+    setError("");
+    setLoading(true);
 
     try {
-      const res = await api.post("/auth/login", {
-        email,
-        password,
-      });
+      const endpoint = mode === "register" ? "/auth/register" : "/auth/login";
+      const payload =
+        mode === "register"
+          ? { name: name.trim(), email: email.trim(), password }
+          : { email: email.trim(), password };
 
-      console.log("🟢 Full response:", res);
-      console.log("🟢 Response data:", res.data);
-      console.log("🟢 Token:", res.data.token);
+      const res = await api.post(endpoint, payload);
 
-      // Save token
       localStorage.setItem("token", res.data.token);
-
-      // Notify App.jsx
-      onLogin();
+      if (res.data.user) {
+        localStorage.setItem("user", JSON.stringify(res.data.user));
+      }
+      onLogin(res.data.user);
+      navigate("/", { replace: true });
     } catch (err) {
-      console.error("🔴 Login error:", err);
-      setError("Invalid email or password");
+      setError(
+        err.response?.data?.message ||
+          (mode === "register" ? "Unable to create account" : "Invalid email or password")
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
+  const switchMode = (nextMode) => {
+    setMode(nextMode);
+    setError("");
+  };
+
+  const fillDemoCredentials = (role) => {
+    setMode("login");
+    if (role === "admin") {
+      setEmail("admin@shopsphere.com");
+      setPassword("admin123");
+    } else {
+      setEmail("john@shopsphere.com");
+      setPassword("user123");
+    }
+    setError("");
+  };
+
   return (
-    <div style={styles.container}>
-      <form style={styles.card} onSubmit={handleLogin}>
-        <h2 style={{ textAlign: "center", color: "#D4AF37" }}>ShopSphere Admin Login</h2>
+    <div className="login-page">
+      <div className="login-shell">
+        <div className="login-brand">
+          <div className="login-brand-icon" aria-hidden="true">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div>
+            <h1 className="login-brand-title">ShopSphere</h1>
+            <p className="login-brand-subtitle">Commerce Analytics &amp; Customer Portal</p>
+          </div>
+        </div>
 
-        {error && <p style={{ color: "red" }}>{error}</p>}
+        <form className="login-card" onSubmit={handleSubmit}>
+          <div className="auth-tabs" role="tablist" aria-label="Authentication mode">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "login"}
+              className={`auth-tab ${mode === "login" ? "active" : ""}`}
+              onClick={() => switchMode("login")}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "register"}
+              className={`auth-tab ${mode === "register" ? "active" : ""}`}
+              onClick={() => switchMode("register")}
+            >
+              Create Account
+            </button>
+          </div>
 
-        <input
-          type="email"
-          placeholder="Admin Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          style={styles.input}
-          required
-        />
+          <div>
+            <h2 className="login-heading">
+              {mode === "register" ? "Create Customer Account" : "Sign in to ShopSphere"}
+            </h2>
+            <p className="login-subheading">
+              {mode === "register"
+                ? "Register to browse products and place real-time orders."
+                : "Access the Admin Analytics Suite or Customer Storefront."}
+            </p>
+          </div>
 
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          style={styles.input}
-          required
-        />
+          {error && <div className="login-error" role="alert">{error}</div>}
 
-        <button type="submit" style={styles.button}>
-          Login
-        </button>
-      </form>
+          {mode === "register" && (
+            <div className="form-group">
+              <label className="form-label" htmlFor="register-name">Full Name</label>
+              <input
+                id="register-name"
+                className="form-control"
+                type="text"
+                placeholder="Priya Sharma"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="name"
+                required
+              />
+            </div>
+          )}
+
+          <div className="form-group">
+            <label className="form-label" htmlFor="login-email">Email Address</label>
+            <input
+              id="login-email"
+              className="form-control"
+              type="email"
+              placeholder="name@shopsphere.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label className="form-label" htmlFor="login-password">Password</label>
+            <div className="password-field-wrapper">
+              <input
+                id="login-password"
+                className="form-control"
+                type={showPassword ? "text" : "password"}
+                placeholder={mode === "register" ? "At least 6 characters" : "Enter your password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete={mode === "register" ? "new-password" : "current-password"}
+                minLength={mode === "register" ? 6 : undefined}
+                required
+              />
+              <button
+                type="button"
+                className="password-toggle-btn"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" className="btn btn-primary login-submit-btn" disabled={loading}>
+            {loading
+              ? mode === "register"
+                ? "Creating Account..."
+                : "Signing in..."
+              : mode === "register"
+                ? "Create Account"
+                : "Sign In"}
+          </button>
+
+          <div className="login-demo-box">
+            <span>Quick Demo Fill</span>
+            <div className="login-demo-actions">
+              <button
+                type="button"
+                className="btn btn-secondary login-demo-btn"
+                onClick={() => fillDemoCredentials("admin")}
+              >
+                Demo Admin
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary login-demo-btn"
+                onClick={() => fillDemoCredentials("customer")}
+              >
+                Demo Customer
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
     </div>
   );
-};
-
-const styles = {
-  container: {
-    minHeight: "100vh",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    background: "#0a0a0a",
-    padding: "20px",
-    position: "relative",
-    overflow: "hidden",
-    // Particle background effect
-    backgroundImage: `
-      radial-gradient(circle at 20% 80%, rgba(212, 175, 55, 0.03) 0%, transparent 50%),
-      radial-gradient(circle at 80% 20%, rgba(212, 175, 55, 0.03) 0%, transparent 50%)
-    `
-  },
-  card: {
-    width: "380px",
-    padding: "40px 35px",
-    background: "linear-gradient(145deg, #1a1a1a, #151515)",
-    borderRadius: "16px",
-    boxShadow: "0 20px 60px rgba(0, 0, 0, 0.5)",
-    border: "1px solid rgba(212, 175, 55, 0.2)",
-    position: "relative",
-    zIndex: 1,
-    // Gold top border
-    borderTop: "4px solid #D4AF37"
-  },
-  input: {
-    width: "100%",
-    padding: "14px 16px",
-    margin: "12px 0",
-    borderRadius: "10px",
-    border: "1px solid rgba(255, 255, 255, 0.1)",
-    background: "rgba(30, 30, 30, 0.8)",
-    color: "#f8f8f8",
-    fontSize: "15px",
-    outline: "none",
-    transition: "all 0.3s ease"
-  },
-  button: {
-    width: "100%",
-    padding: "14px",
-    background: "linear-gradient(135deg, #D4AF37 0%, #B8860B 100%)",
-    color: "#1a1a1a",
-    border: "none",
-    borderRadius: "10px",
-    cursor: "pointer",
-    marginTop: "15px",
-    fontSize: "16px",
-    fontWeight: "600",
-    transition: "all 0.3s ease",
-    position: "relative",
-    overflow: "hidden"
-  }
-};
-const hoverEffects = {
-  inputFocus: {
-    borderColor: "rgba(212, 175, 55, 0.5)",
-    boxShadow: "0 0 0 3px rgba(212, 175, 55, 0.1)"
-  },
-  buttonHover: {
-    transform: "translateY(-2px)",
-    boxShadow: "0 10px 25px rgba(212, 175, 55, 0.3)"
-  }
 };
 
 export default Login;

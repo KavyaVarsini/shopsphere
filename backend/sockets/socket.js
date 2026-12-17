@@ -1,13 +1,38 @@
+const jwt = require("jsonwebtoken");
+const { Server } = require("socket.io");
+
 let io;
 
-const initSocket = (server) => {
-  io = require("socket.io")(server, {
+const initSocket = (server, corsOrigin = "*") => {
+  io = new Server(server, {
     cors: {
-      origin: "*",
-      methods: ["GET", "POST"]
+      origin: corsOrigin,
+      methods: ["GET", "POST"],
+      credentials: true
     }
   });
-  global.io = io;
+
+  io.use((socket, next) => {
+    const authHeader = socket.handshake.headers?.authorization;
+    const token =
+      socket.handshake.auth?.token ||
+      (authHeader && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : null);
+
+    if (!token || !process.env.JWT_SECRET) {
+      return next(new Error("Unauthorized"));
+    }
+
+    try {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      if (decoded.role !== "admin") {
+        return next(new Error("Admin access only"));
+      }
+      socket.user = decoded;
+      return next();
+    } catch {
+      return next(new Error("Invalid token"));
+    }
+  });
 
   io.on("connection", (socket) => {
     console.log("🔌 Client connected:", socket.id);

@@ -18,17 +18,10 @@ ChartJS.register(
 );
 
 const MonthlySales = ({ data }) => {
-  const labels = data.map(d => d.month);
-  const values = data.map(d => d.totalSales);
-
-  // Royal color palette
-  const royalColors = {
-    gold: '#D4AF37',
-    lightGold: '#FFD700',
-    darkGold: '#B8860B',
-    bgDark: '#1a1a1a',
-    bgDarker: '#151515'
-  };
+  const labels = data.map((d) => d.month);
+  const values = data.map((d) => d.totalSales);
+  const maxSales = values.length > 0 ? Math.max(...values) : 0;
+  const peakEntry = maxSales > 0 ? data.find((d) => d.totalSales === maxSales) : null;
 
   const chartData = {
     labels,
@@ -36,21 +29,23 @@ const MonthlySales = ({ data }) => {
       {
         label: "Sales Revenue (₹)",
         data: values,
-        backgroundColor: values.map((val, index) => 
-          index === labels.length - 1 
-            ? `rgba(212, 175, 55, 0.9)` // Highlight current/latest month
-            : `rgba(212, 175, 55, 0.7)`
+        backgroundColor: values.map((val) =>
+          val > 0 && val === maxSales
+            ? "rgba(245, 158, 11, 0.85)"
+            : "rgba(99, 102, 241, 0.72)"
         ),
-        borderColor: values.map((val, index) => 
-          index === labels.length - 1 
-            ? `rgba(255, 215, 0, 1)` // Highlight current/latest month
-            : `rgba(184, 134, 11, 1)`
+        borderColor: values.map((val) =>
+          val > 0 && val === maxSales
+            ? "rgba(251, 191, 36, 1)"
+            : "rgba(129, 140, 248, 0.95)"
         ),
-        borderWidth: 2,
-        borderRadius: 8,
-        hoverBackgroundColor: 'rgba(255, 215, 0, 0.9)',
-        hoverBorderColor: '#FFD700',
-        hoverBorderWidth: 3,
+        borderWidth: 1.5,
+        borderRadius: 6,
+        hoverBackgroundColor: values.map((val) =>
+          val > 0 && val === maxSales
+            ? "rgba(251, 191, 36, 0.95)"
+            : "rgba(99, 102, 241, 0.95)"
+        ),
       }
     ]
   };
@@ -60,113 +55,77 @@ const MonthlySales = ({ data }) => {
     maintainAspectRatio: false,
     plugins: {
       legend: {
-        display: false, // Hide legend since we have custom one
-        position: "top",
-        labels: {
-          color: "#D4AF37",
-          font: {
-            size: 12,
-            family: "'Inter', sans-serif",
-            weight: '500'
-          },
-          padding: 20,
-          usePointStyle: true,
-          pointStyle: 'rectRounded'
-        }
+        display: false
       },
       tooltip: {
-        backgroundColor: "rgba(26, 26, 26, 0.95)",
-        titleColor: "#FFD700",
-        bodyColor: "#e0e0e0",
-        borderColor: "rgba(212, 175, 55, 0.5)",
+        backgroundColor: "rgba(17, 24, 39, 0.96)",
+        titleColor: "#f8fafc",
+        bodyColor: "#fbbf24",
+        borderColor: "rgba(99, 102, 241, 0.45)",
         borderWidth: 1,
         cornerRadius: 8,
         padding: 12,
-        boxPadding: 8,
-        titleFont: {
-          size: 14,
-          weight: '600'
-        },
-        bodyFont: {
-          size: 13
-        },
         callbacks: {
-          label: (context) => {
-            return `₹ ${context.parsed.y.toLocaleString()}`;
-          },
-          title: (context) => {
-            return `Month: ${context[0].label}`;
-          }
+          label: (context) => `Revenue: ₹ ${context.parsed.y.toLocaleString("en-IN")}`,
+          title: (context) => `${context[0].label} Sales`
         }
       }
     },
     scales: {
       x: {
         grid: {
-          display: true,
-          color: "rgba(255, 255, 255, 0.05)",
-          drawBorder: false
+          display: false
         },
         ticks: {
-          color: "#a8a8a8",
+          color: "#94a3b8",
           font: {
             size: 11,
-            weight: '500'
+            weight: "600"
           }
         }
       },
       y: {
         beginAtZero: true,
         grid: {
-          color: "rgba(255, 255, 255, 0.05)",
-          drawBorder: false
+          color: "rgba(148, 163, 184, 0.1)"
         },
         ticks: {
-          color: "#a8a8a8",
+          color: "#94a3b8",
           font: {
             size: 11,
-            weight: '500'
+            weight: "500"
           },
-          callback: function(value) {
-            return "₹ " + value.toLocaleString();
-          },
-          padding: 10
+          callback: (value) => `₹ ${value.toLocaleString("en-IN")}`,
+          padding: 8
         }
       }
     },
     interaction: {
       intersect: false,
-      mode: 'index',
+      mode: "index"
     },
     elements: {
       bar: {
-        borderSkipped: false,
-      }
-    },
-    animations: {
-      tension: {
-        duration: 1000,
-        easing: 'easeOutCubic'
+        borderSkipped: false
       }
     }
-    
   };
 
   return (
     <div className="monthly-sales-container">
-      <div className="chart-legend">
-        <div className="legend-color"></div>
-        <span className="legend-text">Monthly Sales Revenue</span>
+      <div className="chart-legend-row">
+        <div className="chart-legend">
+          <div className="legend-color"></div>
+          <span className="legend-text">Monthly Completed Revenue</span>
+        </div>
+        {peakEntry && (
+          <span className="chart-peak-note">
+            Peak: <strong>{peakEntry.month} (₹ {peakEntry.totalSales.toLocaleString("en-IN")})</strong>
+          </span>
+        )}
       </div>
       <div className="chart-wrapper">
-        <Bar 
-          data={chartData} 
-          options={chartOptions}
-          style={{
-            background: 'transparent',
-            borderRadius: '8px'
-          }}
-        />
+        <Bar data={chartData} options={chartOptions} />
       </div>
     </div>
   );
