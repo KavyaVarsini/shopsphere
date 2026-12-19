@@ -10,6 +10,7 @@ const STATUS_BADGE_MAP = {
 
 const OrdersView = ({
   orders,
+  isReadOnly = false,
   onOpenNewOrder,
   onUpdateStatus,
   onDeleteOrder,
@@ -57,7 +58,13 @@ const OrdersView = ({
             ))}
           </div>
         </div>
-        <button type="button" className="btn btn-primary" onClick={onOpenNewOrder}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={isReadOnly}
+          title={isReadOnly ? "Read-only in Demo Admin mode" : undefined}
+          onClick={onOpenNewOrder}
+        >
           + New Order
         </button>
       </div>
@@ -108,7 +115,8 @@ const OrdersView = ({
                         className="status-select"
                         aria-label={`Change status for ${order.product}`}
                         value={order.status}
-                        disabled={updatingOrderId === order._id}
+                        disabled={isReadOnly || updatingOrderId === order._id}
+                        title={isReadOnly ? "Read-only in Demo Admin mode" : undefined}
                         onChange={(e) => onUpdateStatus(order._id, e.target.value)}
                       >
                         <option value="completed">completed</option>
@@ -119,7 +127,8 @@ const OrdersView = ({
                         type="button"
                         className="btn btn-danger-ghost"
                         style={{ padding: "0.35rem 0.65rem", fontSize: "0.78rem" }}
-                        disabled={updatingOrderId === order._id}
+                        disabled={isReadOnly || updatingOrderId === order._id}
+                        title={isReadOnly ? "Read-only in Demo Admin mode" : undefined}
                         onClick={() => onDeleteOrder(order._id)}
                       >
                         Delete

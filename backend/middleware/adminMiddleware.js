@@ -1,5 +1,5 @@
 const adminMiddleware = (req, res, next) => {
-  if (req.user.role !== "admin") {
+  if (!["admin", "demo_admin"].includes(req.user?.role)) {
     return res.status(403).json({ message: "Admin access only" });
   }
   next();

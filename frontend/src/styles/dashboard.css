@@ -263,7 +263,7 @@
   }
 }
 
-/* Error Banner */
+/* Error & Demo Banners */
 .dashboard-error-banner {
   display: flex;
   align-items: center;
@@ -275,6 +275,19 @@
   border-radius: var(--radius-sm);
   color: #fca5a5;
   font-size: 0.875rem;
+}
+
+.demo-readonly-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1.15rem;
+  background: var(--status-warning-soft);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: var(--radius-sm);
+  color: #fde68a;
+  font-size: 0.85rem;
 }
 
 /* Stats Grid */

@@ -204,9 +204,12 @@ Before running the servers, seed the MongoDB database with default admin credent
 # Inside backend directory
 npm run seed
 ```
-*Seeded Credentials:*
-- **Admin Email**: `admin@shopsphere.com`
-- **Admin Password**: `admin123`
+*Seeded Demo Admin (Read-Only):*
+- **Username / Email**: `adminshopsphere` (or `adminshopsphere@shopsphere.com`)
+- **Password**: `shopsphere@2511`
+
+*Main Admin (Full Read/Write):*
+- Configure `MAIN_ADMIN_EMAIL` and `MAIN_ADMIN_PASSWORD` in `backend/.env` before seeding (if omitted, `npm run seed` generates a random password and prints it once).
 
 ### 4. Start the Application
 

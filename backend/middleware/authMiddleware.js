@@ -17,6 +17,16 @@ const authMiddleware = (req, res, next) => {
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = decoded;
+
+    if (
+      decoded.role === "demo_admin" &&
+      !["GET", "HEAD", "OPTIONS"].includes(req.method)
+    ) {
+      return res.status(403).json({
+        message: "Demo admin is read-only. Sign in with the main admin account to make changes."
+      });
+    }
+
     next();
   } catch {
     res.status(401).json({ message: "Invalid token" });

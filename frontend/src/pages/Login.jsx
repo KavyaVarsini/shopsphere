@@ -25,7 +25,7 @@ const Login = ({ onLogin }) => {
       const payload =
         mode === "register"
           ? { name: name.trim(), email: email.trim(), password }
-          : { email: email.trim(), password };
+          : { identifier: email.trim(), password };
 
       const res = await api.post(endpoint, payload);
 
@@ -38,7 +38,7 @@ const Login = ({ onLogin }) => {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          (mode === "register" ? "Unable to create account" : "Invalid email or password")
+          (mode === "register" ? "Unable to create account" : "Invalid credentials")
       );
     } finally {
       setLoading(false);
@@ -50,15 +50,11 @@ const Login = ({ onLogin }) => {
     setError("");
   };
 
-  const fillDemoCredentials = (role) => {
+  const fillDemoAdmin = () => {
     setMode("login");
-    if (role === "admin") {
-      setEmail("admin@shopsphere.com");
-      setPassword("admin123");
-    } else {
-      setEmail("john@shopsphere.com");
-      setPassword("user123");
-    }
+    setEmail("adminshopsphere");
+    setPassword("shopsphere@2511");
+    setShowPassword(true);
     setError("");
   };
 
@@ -127,15 +123,21 @@ const Login = ({ onLogin }) => {
           )}
 
           <div className="form-group">
-            <label className="form-label" htmlFor="login-email">Email Address</label>
+            <label className="form-label" htmlFor="login-email">
+              {mode === "register" ? "Email Address" : "Email or Username"}
+            </label>
             <input
               id="login-email"
               className="form-control"
-              type="email"
-              placeholder="name@shopsphere.com"
+              type={mode === "register" ? "email" : "text"}
+              placeholder={
+                mode === "register"
+                  ? "name@shopsphere.com"
+                  : "adminshopsphere or name@shopsphere.com"
+              }
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
+              autoComplete={mode === "register" ? "email" : "username"}
               required
             />
           </div>
@@ -176,21 +178,14 @@ const Login = ({ onLogin }) => {
           </button>
 
           <div className="login-demo-box">
-            <span>Quick Demo Fill</span>
+            <span>Demo Admin (Read-Only)</span>
             <div className="login-demo-actions">
               <button
                 type="button"
                 className="btn btn-secondary login-demo-btn"
-                onClick={() => fillDemoCredentials("admin")}
+                onClick={fillDemoAdmin}
               >
                 Demo Admin
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary login-demo-btn"
-                onClick={() => fillDemoCredentials("customer")}
-              >
-                Demo Customer
               </button>
             </div>
           </div>

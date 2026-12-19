@@ -11,6 +11,7 @@ const productRoutes = require("./routes/productRoutes");
 const automationRoutes = require("./routes/automationRoutes");
 const { initSocket, getIO } = require("./sockets/socket");
 const { startScheduler } = require("./services/dataInjector");
+const { ensureAdminAccounts } = require("./services/ensureAdminAccounts");
 const userRoutes = require("./routes/userRoutes");
 
 dotenv.config();
@@ -69,5 +70,6 @@ app.get("/", (req, res) => {
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
+  ensureAdminAccounts();
   startScheduler(getIO);
 });

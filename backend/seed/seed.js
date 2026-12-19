@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
 const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, "../.env") });
 
@@ -29,17 +30,28 @@ const seedData = async () => {
     console.log(`✅ Created ${products.length} products`);
 
     // Hash passwords
-    const adminPassword = await bcrypt.hash("admin123", 10);
+    const mainAdminEmail = (process.env.MAIN_ADMIN_EMAIL || "owner@shopsphere.com").trim().toLowerCase();
+    const generatedFallback = `SS-${crypto.randomBytes(9).toString("base64url")}`;
+    const mainAdminRawPassword = process.env.MAIN_ADMIN_PASSWORD || generatedFallback;
+    const adminPassword = await bcrypt.hash(mainAdminRawPassword, 10);
+    const demoAdminPassword = await bcrypt.hash(process.env.DEMO_ADMIN_PASSWORD || "shopsphere@2511", 10);
     const userPassword = await bcrypt.hash("user123", 10);
 
     // Create Users
     console.log("👤 Creating users...");
     const users = await User.insertMany([
       {
-        name: "Admin User",
-        email: "admin@shopsphere.com",
+        name: "Main Admin",
+        email: mainAdminEmail,
         password: adminPassword,
         role: "admin"
+      },
+      {
+        name: "Demo Admin",
+        username: "adminshopsphere",
+        email: "adminshopsphere@shopsphere.com",
+        password: demoAdminPassword,
+        role: "demo_admin"
       },
       {
         name: "John Doe",
@@ -66,13 +78,16 @@ const seedData = async () => {
         role: "user"
       }
     ]);
-    console.log(`✅ Created ${users.length} users (including 1 Admin)`);
+    console.log(`✅ Created ${users.length} users (Main Admin + Demo Admin + Customers)`);
+    if (!process.env.MAIN_ADMIN_PASSWORD) {
+      console.log(`🔑 Generated Main Admin credentials -> Email: ${mainAdminEmail} | Password: ${mainAdminRawPassword}`);
+    }
 
     const admin = users[0];
-    const john = users[1];
-    const jane = users[2];
-    const bob = users[3];
-    const alice = users[4];
+    const john = users[2];
+    const jane = users[3];
+    const bob = users[4];
+    const alice = users[5];
 
     // Create Sample Orders using seeded catalog products
     console.log("📦 Seeding orders...");

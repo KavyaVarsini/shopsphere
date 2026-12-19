@@ -24,7 +24,7 @@ const initSocket = (server, corsOrigin = "*") => {
 
     try {
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      if (decoded.role !== "admin") {
+      if (!["admin", "demo_admin"].includes(decoded.role)) {
         return next(new Error("Admin access only"));
       }
       socket.user = decoded;

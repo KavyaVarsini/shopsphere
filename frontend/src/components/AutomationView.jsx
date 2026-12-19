@@ -12,7 +12,7 @@ const TYPE_LABELS = {
   three_day: "3-Day Entries (10-20)",
 };
 
-const AutomationView = ({ status, runningMode, onTrigger }) => {
+const AutomationView = ({ status, isReadOnly = false, runningMode, onTrigger }) => {
   if (!status) {
     return (
       <div className="empty-state-container">
@@ -81,7 +81,8 @@ const AutomationView = ({ status, runningMode, onTrigger }) => {
             <button
               type="button"
               className="btn btn-secondary"
-              disabled={Boolean(runningMode)}
+              disabled={isReadOnly || Boolean(runningMode)}
+              title={isReadOnly ? "Read-only in Demo Admin mode" : undefined}
               onClick={() => onTrigger("three_day")}
             >
               {runningMode === "three_day" ? "Running..." : "Run 3-Day Batch (10-20)"}
@@ -89,7 +90,8 @@ const AutomationView = ({ status, runningMode, onTrigger }) => {
             <button
               type="button"
               className="btn btn-primary"
-              disabled={Boolean(runningMode)}
+              disabled={isReadOnly || Boolean(runningMode)}
+              title={isReadOnly ? "Read-only in Demo Admin mode" : undefined}
               onClick={() => onTrigger("weekly")}
             >
               {runningMode === "weekly" ? "Running..." : "Run Weekly Sync"}

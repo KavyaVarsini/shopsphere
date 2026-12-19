@@ -217,6 +217,7 @@ const Dashboard = ({ onLogout }) => {
   const currentNav = NAV_ITEMS.find((item) => item.id === activeTab) || NAV_ITEMS[0];
   const lowStockCount = products.filter((p) => p.stock <= 10).length;
   const recentOrders = orders.slice(0, 5);
+  const isReadOnly = adminUser?.role === "demo_admin";
 
   const renderNavIcon = (id) => {
     if (id === "overview") {
@@ -295,7 +296,9 @@ const Dashboard = ({ onLogout }) => {
             </div>
             <div>
               <div className="admin-name">{adminUser.name || "Admin User"}</div>
-              <div className="admin-role">{adminUser.role || "admin"}</div>
+              <div className="admin-role">
+                {isReadOnly ? "Demo Admin (Read-Only)" : "Main Admin"}
+              </div>
             </div>
           </div>
           {onLogout && (
@@ -338,16 +341,35 @@ const Dashboard = ({ onLogout }) => {
               <span className="live-dot"></span>
               <span>{socketConnected ? "Live Sync On" : "Reconnecting"}</span>
             </div>
-            <button type="button" className="btn btn-secondary" onClick={() => setShowProductModal(true)}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={isReadOnly}
+              title={isReadOnly ? "Read-only in Demo Admin mode" : undefined}
+              onClick={() => setShowProductModal(true)}
+            >
               + Product
             </button>
-            <button type="button" className="btn btn-primary" onClick={() => handleOpenNewOrder(null)}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={isReadOnly}
+              title={isReadOnly ? "Read-only in Demo Admin mode" : undefined}
+              onClick={() => handleOpenNewOrder(null)}
+            >
               + New Order
             </button>
           </div>
         </header>
 
         <main className="page-body">
+          {isReadOnly && (
+            <div className="demo-readonly-banner" role="status">
+              <span>
+                <strong>Demo Admin Mode (Read-Only):</strong> You can inspect all analytics, products, and orders. Creating, editing, or deleting records requires the Main Admin account.
+              </span>
+            </div>
+          )}
           {error && (
             <div className="dashboard-error-banner" role="alert">
               <span>{error}</span>
@@ -516,6 +538,7 @@ const Dashboard = ({ onLogout }) => {
           {activeTab === "products" && (
             <ProductsView
               products={products}
+              isReadOnly={isReadOnly}
               onOpenAddProduct={() => setShowProductModal(true)}
               onOrderProduct={(product) => handleOpenNewOrder(product)}
               onRestockProduct={handleRestockProduct}
@@ -525,6 +548,7 @@ const Dashboard = ({ onLogout }) => {
           {activeTab === "orders" && (
             <OrdersView
               orders={orders}
+              isReadOnly={isReadOnly}
               onOpenNewOrder={() => handleOpenNewOrder(null)}
               onUpdateStatus={handleUpdateOrderStatus}
               onDeleteOrder={handleDeleteOrder}
@@ -535,6 +559,7 @@ const Dashboard = ({ onLogout }) => {
           {activeTab === "automation" && (
             <AutomationView
               status={automationStatus}
+              isReadOnly={isReadOnly}
               runningMode={runningBatchMode}
               onTrigger={handleRunAutomationBatch}
             />

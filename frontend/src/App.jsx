@@ -65,7 +65,7 @@ function App() {
           element={
             !auth ? (
               <Navigate to="/login" replace />
-            ) : auth.user?.role === "admin" ? (
+            ) : ["admin", "demo_admin"].includes(auth.user?.role) ? (
               <Dashboard onLogout={handleLogout} />
             ) : (
               <CustomerPortal user={auth.user} onLogout={handleLogout} />

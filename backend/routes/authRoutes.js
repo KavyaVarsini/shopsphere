@@ -62,12 +62,14 @@ router.post("/register", async (req, res) => {
 
 /**
  * POST /auth/login
+ * Accepts email or username
  */
 router.post("/login", async (req, res) => {
-  const { email, password } = req.body || {};
+  const { identifier, email, password } = req.body || {};
+  const rawLogin = typeof identifier === "string" ? identifier : email;
 
-  if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
-    return res.status(400).json({ message: "Email and password are required" });
+  if (typeof rawLogin !== "string" || typeof password !== "string" || !rawLogin.trim() || !password) {
+    return res.status(400).json({ message: "Email or username and password are required" });
   }
 
   if (!process.env.JWT_SECRET) {
@@ -75,7 +77,10 @@ router.post("/login", async (req, res) => {
   }
 
   try {
-    const user = await User.findOne({ email: email.trim().toLowerCase() });
+    const loginId = rawLogin.trim().toLowerCase();
+    const user = await User.findOne({
+      $or: [{ email: loginId }, { username: loginId }]
+    });
 
     if (!user) {
       return res.status(400).json({ message: "Invalid credentials" });
@@ -98,6 +103,8 @@ router.post("/login", async (req, res) => {
       user: {
         id: user._id,
         name: user.name,
+        email: user.email,
+        username: user.username,
         role: user.role
       }
     });

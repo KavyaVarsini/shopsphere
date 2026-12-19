@@ -10,7 +10,13 @@ const CATEGORIES = [
   "Accessories",
 ];
 
-const ProductsView = ({ products, onOpenAddProduct, onOrderProduct, onRestockProduct }) => {
+const ProductsView = ({
+  products,
+  isReadOnly = false,
+  onOpenAddProduct,
+  onOrderProduct,
+  onRestockProduct,
+}) => {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
@@ -59,7 +65,13 @@ const ProductsView = ({ products, onOpenAddProduct, onOrderProduct, onRestockPro
               ))}
             </div>
           </div>
-          <button type="button" className="btn btn-primary" onClick={onOpenAddProduct}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={isReadOnly}
+            title={isReadOnly ? "Read-only in Demo Admin mode" : undefined}
+            onClick={onOpenAddProduct}
+          >
             + Add Product
           </button>
         </div>
@@ -100,6 +112,8 @@ const ProductsView = ({ products, onOpenAddProduct, onOrderProduct, onRestockPro
                     <button
                       type="button"
                       className="btn btn-secondary"
+                      disabled={isReadOnly}
+                      title={isReadOnly ? "Read-only in Demo Admin mode" : undefined}
                       onClick={() => onOrderProduct(product)}
                     >
                       Create Order
@@ -108,6 +122,8 @@ const ProductsView = ({ products, onOpenAddProduct, onOrderProduct, onRestockPro
                     <button
                       type="button"
                       className="btn btn-secondary"
+                      disabled={isReadOnly}
+                      title={isReadOnly ? "Read-only in Demo Admin mode" : undefined}
                       onClick={() => onRestockProduct(product)}
                     >
                       Restock +10
